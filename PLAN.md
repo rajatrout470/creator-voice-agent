@@ -293,7 +293,7 @@ Phase 7: CONSULT_SERVICE -> CONSULT_NEED -> CONSULT_SLOTS -> CONSULT_HOLD -> CON
 
 ## 7. MCP tools
 
-Tenant and call come only from the signed token. There is no separate tenant header. Every call writes an AuditEvent. Every id argument must belong to this tenant and call.
+Tenant and call come only from the signed token (60 seconds, one audience, minted per request). There is no separate tenant header. Every failure has one shape: `{ error: { code, message, retryable } }`. Every call writes an AuditEvent. Every id argument must belong to this tenant and call.
 
 | Tool | Input | Output |
 |---|---|---|
@@ -305,7 +305,7 @@ Tenant and call come only from the signed token. There is no separate tenant hea
 | release_hold | holdId | `{ released }` |
 | book_discovery_call | holdId, leadId | `{ bookingId, start }`; Meet link arrives on WhatsApp |
 | record_consent | channel | `{ recorded }` |
-| send_whatsapp | template | `{ queued }`; recipient is always the caller's number |
+| send_whatsapp | `form_link` or `rate_card` | `{ queued, reason }`; always the caller's number. Confirmations are sent by the calendar job, never by the model |
 | transfer_to_human | reason, summary | `{ transferred }` or `{ callbackId }` |
 | answer_faq | query | matching tenant FAQ entries |
 | list_services (P7) | none | services |

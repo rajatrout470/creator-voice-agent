@@ -1,2 +1,2 @@
-// Placeholder: implemented in a later phase (see PLAN.md section 14).
-export {};
+export { createApp, type AppOptions } from './app.js';
+export { AUDIENCE } from './server.js';

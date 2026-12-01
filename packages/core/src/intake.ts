@@ -45,6 +45,13 @@ export class ContactService {
     });
   }
 
+  async callExists(ctx: CallContext): Promise<boolean> {
+    return this.uow.withTenant(
+      ctx.tenantId,
+      async (repos) => (await repos.calls.get(ctx.callId)) !== null,
+    );
+  }
+
   async recordWhatsappConsent(ctx: CallContext): Promise<void> {
     await this.uow.withTenant(ctx.tenantId, async (repos) => {
       const call = await repos.calls.get(ctx.callId);
@@ -176,6 +183,11 @@ export class NotificationService {
       const contact = call?.contactId ? await repos.contacts.get(call.contactId) : null;
       if (!contact?.phoneE164) return { queued: false, reason: 'no_phone' };
       if (!contact.whatsappConsentAt) return { queued: false, reason: 'no_consent' };
+      if (template === 'rate_card') {
+        const url = (await repos.rules.collab())?.rateCardUrl;
+        if (!url) throw new DomainError('not_configured', 'no rate card is configured');
+        payload = { url };
+      }
       const { id } = await repos.notifications.enqueue({
         contactId: contact.id,
         template,

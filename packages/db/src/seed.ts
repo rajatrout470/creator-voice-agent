@@ -17,7 +17,12 @@ export interface NewTenant {
     bufferMin: number;
     workingHours: WorkingHours;
   }[];
-  rule: { minBudgetInr: number; blockedCategories: string[]; allowedDeliverables: string[] };
+  rule: {
+    minBudgetInr: number;
+    blockedCategories: string[];
+    allowedDeliverables: string[];
+    rateCardUrl?: string;
+  };
   services: { name: string; description: string; durationMin: number; priceInr: number }[];
   faqs: { question: string; answer: string }[];
 }
@@ -91,6 +96,7 @@ export async function seedDemo(db: DataSource): Promise<boolean> {
       ],
       rule: {
         minBudgetInr: 50_000,
+        rateCardUrl: 'https://example.com/rate-card.pdf',
         blockedCategories: ['betting', 'gambling', 'alcohol', 'tobacco', 'crypto trading'],
         allowedDeliverables: [
           'instagram reel',
