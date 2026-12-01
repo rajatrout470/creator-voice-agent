@@ -12,6 +12,25 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=../../.env dist/main.js"
+  },
+  "dependencies": {
+    "@cva/config": "workspace:*",
+    "@cva/core": "workspace:*",
+    "@cva/db": "workspace:*",
+    "@cva/integrations": "workspace:*",
+    "@cva/scheduling-intake": "workspace:*",
+    "@cva/shared": "workspace:*",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@opentelemetry/api": "1.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "pg": "8.23.1",
+    "@types/pg": "8.23.1",
+    "@opentelemetry/sdk-trace-base": "2.12.1"
   }
 }
