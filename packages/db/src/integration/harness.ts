@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import {
   AvailabilityService,
   BookingService,
@@ -57,9 +58,8 @@ export async function asAdmin<T>(work: (client: Client) => Promise<T>): Promise<
   }
 }
 
-let sequence = 0;
-export const uniquePhone = () =>
-  `+9198${String(Date.now() % 1e5).padStart(5, '0')}${String(sequence++).padStart(3, '0')}`;
+// Random, because test files run in parallel processes against one database.
+export const uniquePhone = () => `+9198${String(randomInt(1e11)).padStart(11, '0')}`;
 
 export const INTAKE: LeadIntake = {
   brand: 'Test Brand',
