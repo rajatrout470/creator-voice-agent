@@ -18,7 +18,7 @@
 ## Gate status
 
 - Clean checkout installs, builds and tests: **met**
-- CI green: **not yet verified**. No GitHub remote exists, so the workflow has never run.
+- CI green: **met** on GitHub's x86 runners ([PR 1](https://github.com/rajatrout470/creator-voice-agent/pull/1))
 
 ## Deviations and decisions
 
@@ -31,6 +31,5 @@
 
 ## Open issues
 
-- An emulated x86 container run was killed (exit 137, probably memory: the Docker VM has 4 GB). GitHub's x86 runners will be the first x86 check.
 - Redaction is pattern-based. It cannot detect names or spoken-out numbers in free text, so never log transcripts under arbitrary keys. Ten or more digits in a row are treated as a phone number.
 - `app_owner` and `app_runtime` in `.env.example` are created in Phase 1.
