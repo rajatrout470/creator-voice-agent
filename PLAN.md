@@ -19,7 +19,7 @@ Multi-tenant from day one: a creator is a tenant with their own number, rules, s
 
 | # | Decision | Default |
 |---|---|---|
-| D1 | Run a throwaway voice spike before Phase 1 | Yes |
+| D1 | Throwaway voice spike | Must finish before Phase 3. Moved after Phase 1 by the owner's approval, as it needs keys and clips |
 | D2 | Runtime | Node 24 LTS (24.11 or newer) |
 | D3 | Telephony | Plivo, India data region |
 | D4 | STT | Deepgram vs Sarvam, decided by the spike |
@@ -148,7 +148,8 @@ withTenant(tenantId, async (tx) => { ... })
 
 - `set_config(..., true)` is transaction-local, so pooled connections cannot leak a tenant.
 - Every tenant table has RLS with `FORCE ROW LEVEL SECURITY`, using `USING` and `WITH CHECK`. A missing tenant setting matches nothing.
-- **Two roles:** `app_owner` runs migrations; `app_runtime` is not a table owner, superuser or `BYPASSRLS`.
+- **Three roles, none with superuser or `BYPASSRLS`:** `app_owner` runs migrations; `app_runtime` owns nothing; `app_resolver` cannot log in and owns only the pre-tenant lookups. `FORCE` row-level security also binds the owner, so the lookups read through narrow policies of their own.
+- Data migrations see no rows by default, for the same reason. They must handle this explicitly.
 - Composite foreign keys include `tenantId`, for example `(tenantId, hostId)` to `Host(tenantId, id)`.
 - Repositories also filter by `tenantId`, and reject undefined or null filters.
 - A few operations run before a tenant is known: resolving a dialed number, a form token, a webhook's provider id, or finding tenants with due jobs. Each is a narrow `SECURITY DEFINER` function with a fixed `search_path` that returns only ids. No general bypass connection exists.
@@ -186,7 +187,7 @@ AuditEvent       callId?, actor, action, input (redacted), result, at
 - Lead decision: `fit | low_budget | blocked | unknown_budget`
 - Booking status: `held | confirmed | cancelled | expired`
 - Calendar sync: `pending | synced | failed`
-- Unique: `(tenantId, idempotencyKey)` on Booking and Notification; `(tenantId, phoneE164)` on Contact where present.
+- Unique: `(tenantId, idempotencyKey)` on Notification, and on Booking while held or confirmed, so a caller can return to an earlier slot; one held Booking per call; `(tenantId, phoneE164)` on Contact where present.
 
 ### 4.5 Booking entity and constraint
 
@@ -230,9 +231,9 @@ ALTER TABLE booking ADD CONSTRAINT booking_no_overlap
    - release this call's previous active hold
    - insert the new hold
 4. On exclusion violation (`23P01`), roll back, so the previous hold survives. Return `conflict` with fresh slots.
-5. On unique violation (`23505`) from a concurrent retry, roll back and re-read the existing booking.
+5. Host and call rows are locked in that order, which serializes retries. Deadlocks (`40P01`) are retried, so work inside `withTenant` must only touch the database.
 
-**Confirm:** one transaction updates `held` to `confirmed` only when `holdExpiresAt > now()`, links the lead, and enqueues the calendar and confirmation work through pg-boss using the same transaction. Zero affected rows means re-read: already confirmed by this call returns success, anything else is expired.
+**Confirm:** one transaction updates `held` to `confirmed` only when `holdExpiresAt > now()`, links an eligible lead, and sets `calendarSyncStatus = 'pending'`. That row is the durable record of work to do; the calendar job (5a) consumes it. Zero affected rows means re-read: already confirmed by this call returns success, anything else is expired.
 
 **Calendar sync:** a job creates the Google event with a deterministic id derived from the booking id, so retries cannot duplicate it. It then saves the Meet link and sends it on WhatsApp. Permanent failure alerts a human; the booking is not silently cancelled.
 
