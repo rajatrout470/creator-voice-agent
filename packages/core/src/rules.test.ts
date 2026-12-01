@@ -7,6 +7,7 @@ const rule = {
   blockedCategories: ['betting', 'crypto trading'],
   allowedDeliverables: ['Instagram Reel', 'YouTube video'],
   routeToHostId: 'h',
+  rateCardUrl: null,
 };
 const ok = {
   category: 'skincare',

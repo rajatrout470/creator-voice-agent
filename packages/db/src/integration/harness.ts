@@ -15,7 +15,8 @@ import { Client } from 'pg';
 import { afterAll, beforeAll, inject } from 'vitest';
 import type { DataSource } from 'typeorm';
 import { runtimeDataSource } from '../data-source.js';
-import { createTenant, TypeOrmTenantResolver, TypeOrmUnitOfWork } from '../index.js';
+import { createTenant } from '../seed.js';
+import { TypeOrmTenantResolver, TypeOrmUnitOfWork } from '../unit-of-work.js';
 
 // A Tuesday, 10:00 in Kolkata. Tomorrow is Wednesday.
 export const NOW = new Date('2026-12-01T04:30:00Z');

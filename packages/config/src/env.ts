@@ -61,6 +61,7 @@ const variables = {
   SARVAM_API_KEY: text.optional(),
   CARTESIA_API_KEY: text.optional(),
   MCP_SCHEDULING_URL: httpUrl.optional(),
+  MCP_PORT: z.coerce.number().int().min(0).max(65535).default(3002),
   SERVICE_TOKEN_SECRET: z.string().min(32).optional(),
   GOOGLE_CLIENT_ID: text.optional(),
   GOOGLE_CLIENT_SECRET: text.optional(),

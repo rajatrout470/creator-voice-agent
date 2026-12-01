@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, inject, it } from 'vitest';
 import type { CallContext } from '@cva/core';
 import { runtimeDataSource } from '../data-source.js';
-import { TypeOrmUnitOfWork } from '../index.js';
+import { TypeOrmUnitOfWork } from '../unit-of-work.js';
 import {
   asAdmin,
   FIRST_SLOT,

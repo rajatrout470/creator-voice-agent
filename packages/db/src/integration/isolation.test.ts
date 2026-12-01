@@ -3,7 +3,7 @@ import { CallbackService, AuditService, FaqService } from '@cva/core';
 import { newId } from '@cva/shared';
 import { ENTITIES } from '../entities/index.js';
 import { runtimeDataSource } from '../data-source.js';
-import { TypeOrmUnitOfWork } from '../index.js';
+import { TypeOrmUnitOfWork } from '../unit-of-work.js';
 import {
   asAdmin,
   FIRST_SLOT,

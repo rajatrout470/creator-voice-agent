@@ -29,6 +29,7 @@ export interface CollabRule {
   blockedCategories: string[];
   allowedDeliverables: string[];
   routeToHostId: string;
+  rateCardUrl: string | null;
 }
 export interface Contact {
   id: string;
