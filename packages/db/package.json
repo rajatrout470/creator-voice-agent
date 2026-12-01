@@ -12,6 +12,24 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "db:bootstrap": "node --env-file-if-exists=../../.env dist/cli.js bootstrap",
+    "db:migrate": "node --env-file-if-exists=../../.env dist/cli.js migrate",
+    "db:revert": "node --env-file-if-exists=../../.env dist/cli.js revert",
+    "db:seed": "node --env-file-if-exists=../../.env dist/cli.js seed"
+  },
+  "dependencies": {
+    "@cva/core": "workspace:*",
+    "@cva/shared": "workspace:*",
+    "@cva/config": "workspace:*",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "typeorm": "1.1.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cva/integrations": "workspace:*",
+    "@testcontainers/postgresql": "12.2.2",
+    "@types/pg": "8.23.1"
   }
 }

@@ -11,7 +11,10 @@
     "typecheck": "turbo run typecheck && tsc -p tsconfig.json",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",
-    "test": "turbo run build && vitest run"
+    "test": "turbo run build && vitest run",
+    "db:bootstrap": "turbo run build --filter=@cva/db... --output-logs=errors-only && pnpm --filter @cva/db db:bootstrap",
+    "db:migrate": "turbo run build --filter=@cva/db... --output-logs=errors-only && pnpm --filter @cva/db db:migrate",
+    "db:seed": "turbo run build --filter=@cva/db... --output-logs=errors-only && pnpm --filter @cva/db db:seed"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
