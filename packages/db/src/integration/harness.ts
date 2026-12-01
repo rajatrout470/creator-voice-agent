@@ -8,6 +8,7 @@ import {
   type CallContext,
   type LeadIntake,
   type SlotOffer,
+  type TenantResolver,
 } from '@cva/core';
 import { FakeCalendar, FakeMessaging } from '@cva/integrations';
 import { newId, type Clock } from '@cva/shared';
@@ -155,3 +156,16 @@ export async function world(h: Harness) {
   };
 }
 export type World = Awaited<ReturnType<typeof world>>;
+
+/**
+ * The real lookup, limited to these tenants. Test files share one database, and this job spans
+ * tenants, so without the limit a test with an advanced clock expires other files' holds.
+ */
+export function only(h: Harness, ...worlds: World[]): TenantResolver {
+  const ids = new Set(worlds.map((w) => w.tenantId));
+  return {
+    byDialedNumber: (e164) => h.resolver.byDialedNumber(e164),
+    withOverdueHolds: async (now) =>
+      (await h.resolver.withOverdueHolds(now)).filter((id) => ids.has(id)),
+  };
+}

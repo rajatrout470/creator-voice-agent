@@ -18,7 +18,7 @@
 | One error shape                                       | Every failure in the tests is parsed with the shared schema |
 | p95 under 100 ms with fakes                           | 10 to 21 ms locally, 40 sequential calls per tool           |
 
-247 tests. 29 deliberate breakages were tried: 28 are caught. The other removes one of two overlapping audience checks, and is equivalent. The full suite passed 20 consecutive runs.
+247 tests. 29 deliberate breakages were tried: 28 are caught. The other removes one of two overlapping audience checks, and is equivalent. The first CI run failed: a Phase 1 test's cleanup expired holds belonging to other test files. It was reproduced, and the test's cleanup is now limited to its own tenants. After that, the full suite passed 25 consecutive local runs.
 
 ## Decisions
 

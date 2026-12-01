@@ -1,7 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { CallContext, HoldResult } from '@cva/core';
 import { newId } from '@cva/shared';
-import { asAdmin, FIRST_SLOT, INTAKE, minutes, useDatabase, world, type World } from './harness.js';
+import {
+  asAdmin,
+  FIRST_SLOT,
+  INTAKE,
+  minutes,
+  only,
+  useDatabase,
+  world,
+  type World,
+} from './harness.js';
 
 const h = useDatabase();
 let w: World;
@@ -214,7 +223,7 @@ describe('confirming', () => {
     await w.bookings.confirm(ctx, input);
     await expect(holdAt(ctx, at(60))).rejects.toEqual(code('already_confirmed'));
     w.clock.advance(minutes(120));
-    await w.bookings.expireOverdue(h.resolver);
+    await w.bookings.expireOverdue(only(h, w));
     expect((await holdAt(await w.newCall(), FIRST_SLOT)).status).toBe('conflict');
   });
 
@@ -226,7 +235,7 @@ describe('confirming', () => {
     w.clock.advance(minutes(5));
     held(await holdAt(await w.newCall(), at(60)));
     w.clock.advance(minutes(5));
-    await w.bookings.expireOverdue(h.resolver);
+    await w.bookings.expireOverdue(only(h, w, other));
     expect((await w.rows()).map((r) => r.status)).toEqual(['expired', 'held']);
     expect((await other.rows()).map((r) => r.status)).toEqual(['expired']);
   });
