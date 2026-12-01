@@ -5,7 +5,8 @@ Read `PLAN.md` first. It is the source of truth. Work one phase at a time.
 ## Commands (created during the phases shown)
 - Install: `pnpm i`
 - Local DB: `docker compose up -d`
-- Migrate and seed (Phase 1+): `pnpm db:migrate && pnpm db:seed`
+- Database, first time: `cp .env.example .env && pnpm db:bootstrap`
+- Migrate and seed: `pnpm db:migrate && pnpm db:seed`
 - Checks, before saying a task is done: `pnpm lint && pnpm typecheck && pnpm test`
 - Evals (Phase 3+): `pnpm evals` (scripted), `pnpm evals:live` (Claude, costs money)
 - Simulator (Phase 3+): `pnpm sim --tenant creator-ananya --phone +919800000001`
@@ -33,7 +34,8 @@ Read `PLAN.md` first. It is the source of truth. Work one phase at a time.
 - Reject undefined or null filter values.
 - No cascades, eager or lazy relations. No `save()` on bookings.
 - Declare an explicit type on every `@Column`.
-- No network calls inside a transaction.
+- No network calls inside a transaction. `withTenant` may rerun its work after a deadlock.
+- New tables need RLS (enabled and forced), a policy, grants and a tenant-scoped foreign key. Tests enforce this.
 - Map Postgres errors by code (`23P01` overlap, `23505` unique), never by message.
 
 ## Claude API rules

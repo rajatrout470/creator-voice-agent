@@ -21,7 +21,7 @@ function problems(...args: Parameters<typeof loadEnv>): string {
 }
 
 describe('loadEnv', () => {
-  it.each(APP_NAMES.filter((a) => a !== 'migrations'))(
+  it.each(APP_NAMES.filter((a) => a !== 'migrations' && a !== 'bootstrap'))(
     '%s starts in fake mode with only DATABASE_URL',
     (app) => {
       expect(Object.values(loadEnv(app, DB).providers).every((m) => m === 'fake')).toBe(true);
