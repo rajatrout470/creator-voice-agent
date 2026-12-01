@@ -55,8 +55,6 @@ function send(
 }
 
 export function createMcpServer({ secret, execute, ping, log }: ServerOptions): HttpServer {
-  let draining = false;
-
   async function authenticate(req: IncomingMessage): Promise<CallContext | null> {
     const token = /^Bearer ([\w.-]{1,4096})$/.exec(req.headers.authorization ?? '')?.[1];
     return token ? verifyServiceToken(token, { secret, audience: AUDIENCE }) : null;
@@ -106,12 +104,10 @@ export function createMcpServer({ secret, execute, ping, log }: ServerOptions): 
       if (path === '/mcp') return serveMcp(req, res);
       if (path === '/health') return send(res, 200, { status: 'ok' });
       if (path === '/ready') {
-        const ready =
-          !draining &&
-          (await ping().then(
-            () => true,
-            () => false,
-          ));
+        const ready = await ping().then(
+          () => true,
+          () => false,
+        );
         return send(res, ready ? 200 : 503, { status: ready ? 'ready' : 'not ready' });
       }
       return send(res, 404, { error: 'not found' });
@@ -124,8 +120,5 @@ export function createMcpServer({ secret, execute, ping, log }: ServerOptions): 
   });
   http.headersTimeout = 5_000;
   http.requestTimeout = 10_000;
-  http.on('draining', () => {
-    draining = true;
-  });
   return http;
 }

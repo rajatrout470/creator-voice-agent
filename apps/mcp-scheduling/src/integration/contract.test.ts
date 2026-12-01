@@ -363,8 +363,14 @@ describe('authentication', () => {
     const auth = await bearer();
     const accept = { accept: 'application/json, text/event-stream' };
     expect((await post({ ...auth, origin: 'https://evil.example' })).status).toBe(403);
-    expect((await post(auth, '', 'GET')).status).toBe(405);
-    expect((await post(auth, '', 'DELETE')).status).toBe(405);
+    expect(await post(auth, '', 'GET')).toEqual({
+      status: 405,
+      text: '{"error":"method not allowed"}',
+    });
+    expect(await post(auth, '', 'DELETE')).toEqual({
+      status: 405,
+      text: '{"error":"method not allowed"}',
+    });
     expect(
       (await post({ ...auth, ...accept }, JSON.stringify({ pad: 'x'.repeat(70_000) }))).status,
     ).toBe(413);

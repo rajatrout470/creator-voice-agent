@@ -33,11 +33,12 @@ log.info('listening', { port: env.MCP_PORT });
 /** Stops accepting work, lets running requests finish, then closes. */
 async function shutdown(signal: string) {
   log.info('shutting down', { signal });
-  server.emit('draining');
   const force = setTimeout(() => server.closeAllConnections(), DRAIN_MS);
   server.close();
-  server.closeIdleConnections();
+  // A connection whose request ends during the drain would otherwise linger in keep-alive.
+  const sweep = setInterval(() => server.closeIdleConnections(), 50);
   await once(server, 'close');
+  clearInterval(sweep);
   clearTimeout(force);
   await database.close();
   await tracing.shutdown();
