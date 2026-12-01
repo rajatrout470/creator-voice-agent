@@ -1,0 +1,17 @@
+{
+  "name": "@cva/engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Conversation engine",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
