@@ -8,6 +8,8 @@ export const APP_NAMES = [
   'web',
   'simulator',
   'migrations',
+  'bootstrap',
+  'seed',
 ] as const;
 export type AppName = (typeof APP_NAMES)[number];
 
@@ -48,6 +50,7 @@ const variables = {
 
   DATABASE_URL: postgresUrl.optional(),
   MIGRATION_DATABASE_URL: postgresUrl.optional(),
+  ADMIN_DATABASE_URL: postgresUrl.optional(),
   ANTHROPIC_API_KEY: text.optional(),
   CLAUDE_FAST_MODEL: text.optional(),
   CLAUDE_SMART_MODEL: text.optional(),
@@ -87,6 +90,8 @@ const APP_PROVIDERS: Record<AppName, readonly Provider[]> = {
   web: [],
   simulator: ['llm', 'observability'],
   migrations: [],
+  bootstrap: [],
+  seed: [],
 };
 
 const APP_REQUIRED: Record<AppName, readonly Key[]> = {
@@ -97,6 +102,8 @@ const APP_REQUIRED: Record<AppName, readonly Key[]> = {
   web: [],
   simulator: [],
   migrations: ['MIGRATION_DATABASE_URL'],
+  bootstrap: ['ADMIN_DATABASE_URL', 'MIGRATION_DATABASE_URL', 'DATABASE_URL'],
+  seed: ['DATABASE_URL'],
 };
 
 const PROVIDER_REQUIRED: Record<Provider, readonly Key[]> = {
